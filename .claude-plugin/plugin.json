@@ -1,6 +1,6 @@
 {
   "name": "explain-tutor",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Learn any topic properly: a clear explanation, 10 graded quiz questions, a hands-on interactive tool, then one-question-at-a-time tutoring until you've mastered it.",
   "author": { "name": "wildwoodai" },
   "homepage": "https://github.com/wildwoodai/explain-tutor",

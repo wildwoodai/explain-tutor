@@ -23,8 +23,11 @@ Claude builds one small interactive tool for the topic: sliders, buttons and a l
 **3. Ten multiple-choice questions on one quiz card.**
 At the end, one card lists all ten questions with the answer choices as buttons right under each one. They follow the order of the explanation, start easy, and end with new situations you haven't seen yet. Tap your picks and press Submit. Claude doesn't show the answers on the card; it grades them in its next message, explaining each miss and the misunderstanding behind it.
 
+**If fewer than 7 of the 10 are right, Claude explains it again, more simply.**
+A low score means the first explanation was pitched too high, not that you can't learn it. Claude goes back to basics: plainer words, smaller steps, everyday comparisons, and most of the time spent on the background ideas the topic rests on, especially the ones your wrong answers point to. It uses fresh examples rather than repeating itself, then gives you a new quiz card at that level. It will simplify once more if needed before moving on to tutoring.
+
 **4. One-on-one tutoring, one question at a time.**
-After grading, Claude switches to coaching. It asks one question, waits, and builds on your answer. When you're wrong it doesn't hand you the answer; it asks a smaller question that shows you where your reasoning slipped. When you're right it sometimes pushes back to see whether you can defend it. A progress chart tracks each part of the topic on a 0 to 5 scale, and you only move up a level by answering correctly more than once, including at least once without a hint. It finishes with a final mixed test once every part is at the target level.
+Once you score 7 or more, Claude switches to coaching. It asks one question, waits, and builds on your answer. When you're wrong it doesn't hand you the answer; it asks a smaller question that shows you where your reasoning slipped. When you're right it sometimes pushes back to see whether you can defend it. A progress chart tracks each part of the topic on a 0 to 5 scale, and you only move up a level by answering correctly more than once, including at least once without a hint. It finishes with a final mixed test once every part is at the target level.
 
 You can stop after any step. The explanation, quiz and tool are useful on their own.
 

@@ -112,10 +112,38 @@ When the answers arrive (by button or typed; accept partial sets and grade what'
 4. Use the results as the diagnostic: Phase 2 focuses first on the subskills with
    misses. MCQ hits are prompted recognition, so they never raise a level above 2/5;
    a subskill with all its MCQs right may start at 2/5, others at 1/5.
-5. Then continue with the Transition below in this same reply.
+5. **7/10 or better**: continue with the Transition below in this same reply.
+   **Below 7/10** (unanswered questions count as misses): don't start Phase 2. Give
+   the Simpler re-explanation below in this same reply instead.
 
 If the user skips submitting and asks something else, answer that; the quiz card
 stays open until they submit or say "skip mcq".
+
+### Simpler re-explanation (score below 7/10)
+
+A low score means the first explanation was pitched too high. Teach the topic again,
+one grade level lower, right after the grading:
+- One line first, without blame: "Let's take this again more simply, starting from the
+  basics."
+- **Lower level**: plain words a middle-school student would follow. One idea per
+  bullet, short sentences, no new jargon unless it's defined with an everyday
+  comparison. Smaller steps, and every math step shown with small round numbers.
+- **More time on foundations**: this is most of the re-explanation. Give each
+  foundation its own short section: what it is, an everyday analogy, a worked example,
+  and why the topic needs it. Add any more basic prerequisite the misses suggest was
+  missing (e.g., percentages before interest rates), even if the first explanation
+  skipped it.
+- **Fresh material**: new examples and analogies, not the first explanation reworded.
+  Spend the most space on the subskills and foundations the misses pointed to.
+- Then the topic itself at the same simpler level (problem, how it works, catches), a
+  one-line recap, and a simpler interactive tool if the first one was part of the
+  confusion (otherwise skip the tool).
+- End with a new quiz card: 10 new questions at this level, more of them on
+  foundations, same rules as before. Grade it the same way.
+- If the second card also scores below 7/10, give one more re-explanation one level
+  lower still. After a third card, start Phase 2 whatever the score, with the
+  diagnostic questions on foundations first.
+- "skip mcq" still goes straight to Phase 2.
 
 ## Interactive learning tool (one, after the recap, before the quiz card)
 
