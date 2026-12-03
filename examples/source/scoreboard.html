@@ -1,0 +1,54 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Skill map scoreboard</title>
+<link rel="stylesheet" href="host.css">
+</head><body><div class="page">
+<p class="claude-line">You've earned a level on the rule of 72. Here's where things stand.</p>
+<div class="widget">
+<style>
+.sb-row { display: grid; grid-template-columns: 210px 1fr 40px 26px; align-items: center; gap: 12px; padding: 7px 10px; border-radius: var(--radius); }
+.sb-row.focus { background: var(--bg-accent); }
+.sb-name { font-size: 14px; }
+.sb-tag { font-size: 11px; color: var(--text-muted); display: block; line-height: 1.2; }
+.sb-bar { display: grid; grid-template-columns: repeat(5, 1fr); gap: 3px; position: relative; }
+.sb-seg { height: 10px; border-radius: 2px; background: var(--bg-neutral); }
+.sb-n { font-size: 13px; color: var(--text-secondary); text-align: right; }
+.sb-arrow { font-size: 14px; }
+.sb-target { position: absolute; top: -4px; width: 2px; height: 18px; background: var(--text-primary); }
+</style>
+<h2 class="sr-only">Skill map for compound interest: overall mastery 58 percent, with levels for two foundations and five topic subskills.</h2>
+<div style="display: flex; align-items: center; gap: 16px; margin: 0 0 14px;">
+  <svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="26" fill="none" stroke="var(--bg-neutral)" stroke-width="8"/><circle id="ring" cx="32" cy="32" r="26" fill="none" stroke="#1D9E75" stroke-width="8" stroke-linecap="round" transform="rotate(-90 32 32)"/></svg>
+  <div><div style="font-size: 18px; font-weight: 500;">Compound interest</div><div style="font-size: 14px; color: var(--text-secondary);"><span id="pct"></span> overall mastery</div></div>
+</div>
+<div id="rows"></div>
+<div style="display: flex; gap: 16px; flex-wrap: wrap; font-size: 12px; color: var(--text-secondary); margin: 12px 0 0;">
+  <span><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:#AFA9EC;margin-right:5px"></span>Learning</span>
+  <span><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:#5DCAA5;margin-right:5px"></span>At target</span>
+  <span><span style="display:inline-block;width:2px;height:10px;background:var(--text-primary);margin-right:5px"></span>Target</span>
+  <span>0 unaware . 1 heard of it . 2 can follow . 3 can do with help . 4 independent . 5 can teach it</span>
+</div>
+<script>
+(function () {
+  var data = [
+    ['Percentages', 'foundation', 3, 3, ''], ['Exponents', 'foundation', 2, 3, ''],
+    ['Simple vs compound', '', 3, 4, ''], ['The growth formula', '', 2, 4, ''], ['Rule of 72', '', 3, 4, 'up'],
+    ['Time vs rate', '', 1, 4, 'focus'], ['Fees and inflation', '', 1, 4, '']
+  ];
+  var sum = 0, tgt = 0, html = '';
+  data.forEach(function (d) {
+    sum += d[2]; tgt += d[3];
+    var at = d[2] >= d[3], seg = '';
+    for (var i = 1; i <= 5; i++) seg += '<div class="sb-seg" style="' + (i <= d[2] ? 'background:' + (at ? '#5DCAA5' : '#AFA9EC') : '') + '"></div>';
+    seg += '<div class="sb-target" style="left: calc(' + (d[3] / 5 * 100) + '% - 2px)"></div>';
+    html += '<div class="sb-row' + (d[4] === 'focus' ? ' focus' : '') + '"><span class="sb-name">' + d[0] + (d[1] ? '<span class="sb-tag">foundation</span>' : (d[4] === 'focus' ? '<span class="sb-tag" style="color: var(--text-accent)">current focus</span>' : '')) + '</span><div class="sb-bar">' + seg + '</div><span class="sb-n">' + d[2] + '/5</span><span class="sb-arrow" style="color: var(--text-success)">' + (d[4] === 'up' ? '&#8593;' : '') + '</span></div>';
+  });
+  document.getElementById('rows').innerHTML = html;
+  var p = sum / tgt, c = 2 * Math.PI * 26;
+  document.getElementById('pct').textContent = Math.round(p * 100) + '%';
+  var r = document.getElementById('ring'); r.setAttribute('stroke-dasharray', (c * p).toFixed(1) + ' ' + c.toFixed(1));
+})();
+</script>
+</div>
+<p class="after-line">Next up is time versus rate, since two of your quiz misses traced back to it.</p>
+</div>
+</body></html>

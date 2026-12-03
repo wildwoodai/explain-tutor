@@ -1,0 +1,16 @@
+{
+  "name": "explain-tutor",
+  "description": "Explain Tutor: a Claude skill that teaches a topic with an explanation, a graded quiz, a hands-on tool and Socratic tutoring.",
+  "owner": {
+    "name": "wildwoodai"
+  },
+  "plugins": [
+    {
+      "name": "explain-tutor",
+      "source": "./",
+      "description": "Learn any topic properly: a clear explanation, 10 graded quiz questions, a hands-on interactive tool, then one-question-at-a-time tutoring until you've mastered it.",
+      "version": "1.0.0",
+      "category": "learning"
+    }
+  ]
+}

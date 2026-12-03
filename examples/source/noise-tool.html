@@ -1,0 +1,98 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Noise cancelling: interactive tool</title>
+<link rel="stylesheet" href="host.css">
+<script>window.sendPrompt = function (t) { var b = document.createElement('div'); b.className = 'user-bubble'; b.textContent = t; document.querySelector('.page').appendChild(b); };</script>
+</head><body><div class="page">
+<p class="claude-line">You control the headphones' anti-noise. Line it up against the outside sound and watch what reaches your ear.</p>
+<div class="widget">
+<style>
+.nc-row { display: flex; align-items: center; gap: 12px; margin: 0 0 10px; }
+.nc-row label { font-size: 14px; color: var(--text-secondary); width: 150px; }
+.nc-row input { flex: 1; }
+.nc-row output { font-size: 14px; font-weight: 500; min-width: 64px; text-align: right; }
+.nc-seg { padding: 8px 14px; min-height: 40px; }
+.nc-seg[aria-pressed="true"] { background: var(--bg-accent); color: var(--text-accent); border-color: var(--border-accent); }
+.nc-dot { width: 26px; height: 26px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 13px; border: 0.5px solid var(--border-strong); color: var(--text-secondary); }
+.nc-dot.done { background: var(--bg-success); color: var(--text-success); border-color: var(--border-success); }
+.nc-dot.now { background: var(--bg-accent); color: var(--text-accent); border-color: var(--border-accent); }
+</style>
+<h2 class="sr-only">Interactive tool showing how an inverted anti-noise wave cancels outside sound, and how a small delay ruins cancellation for higher pitches.</h2>
+<div style="display: flex; align-items: center; gap: 8px; margin: 0 0 12px;">
+  <span style="font-size: 13px; color: var(--text-secondary); margin-right: 4px;">Challenge</span>
+  <span class="nc-dot" id="d0">1</span><span class="nc-dot" id="d1">2</span><span class="nc-dot" id="d2">3</span><span class="nc-dot" id="d3">4</span>
+</div>
+<div style="border: 0.5px solid var(--border); border-radius: 12px; padding: 12px 14px; margin: 0 0 16px; background: var(--surface-2);">
+  <p id="task" style="margin: 0 0 10px; font-size: 15px;"></p>
+  <div style="display: flex; gap: 10px; align-items: center;">
+    <button id="check" type="button">Check</button>
+    <span id="fb" style="font-size: 14px;"></span>
+  </div>
+</div>
+<div class="nc-row"><label>Outside sound</label>
+  <div style="display: flex; gap: 8px; flex: 1;">
+    <button type="button" class="nc-seg" id="f100" aria-pressed="true">100 Hz engine hum</button>
+    <button type="button" class="nc-seg" id="f1000" aria-pressed="false">1,000 Hz voice</button>
+  </div>
+</div>
+<div class="nc-row"><label for="vol">Anti-noise volume</label><input id="vol" type="range" min="0" max="150" step="10" value="60"><output id="volo"></output></div>
+<div class="nc-row"><label for="dly">Anti-noise delay</label><input id="dly" type="range" min="0" max="2" step="0.1" value="1"><output id="dlyo"></output></div>
+<svg id="waves" viewBox="0 0 680 250" width="680" height="250" role="img" aria-label="Outside sound, anti-noise and what you hear"></svg>
+<div style="display: flex; align-items: baseline; gap: 10px; margin: 6px 0 4px;">
+  <span style="font-size: 14px; color: var(--text-secondary);">What reaches your ear</span>
+  <span id="left" style="font-size: 24px; font-weight: 500;"></span>
+  <span style="font-size: 14px; color: var(--text-secondary);">of the original loudness</span>
+</div>
+<p id="math" style="font-family: var(--font-mono); font-size: 13px; color: var(--text-secondary); margin: 0;"></p>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var f = 100, stage = 0;
+  var tasks = [
+    'Set the anti-noise to 100% volume and 0 ms delay. How much sound is left?',
+    'Switch to the 1,000 Hz voice and set the delay to 0.5 ms. Is the anti-noise still helping?',
+    'Back to the 100 Hz hum at 100% volume: find the longest delay that keeps what you hear under 30%.',
+    'Keep that delay and switch to the 1,000 Hz voice. What happens?'
+  ];
+  function leftover() { var g = $('vol').value / 100, d = $('dly').value / 1000; return Math.sqrt(Math.max(0, 1 + g * g - 2 * g * Math.cos(2 * Math.PI * f * d))); }
+  function draw() {
+    var g = $('vol').value / 100, dms = +$('dly').value, d = dms / 1000, L = leftover();
+    $('volo').textContent = Math.round(g * 100) + '%'; $('dlyo').textContent = dms.toFixed(1) + ' ms';
+    $('left').textContent = Math.round(L * 100) + '%';
+    $('left').style.color = L < 0.3 ? 'var(--text-success)' : L > 1 ? 'var(--text-danger)' : 'var(--text-primary)';
+    $('math').textContent = 'delay ' + dms.toFixed(1) + ' ms = ' + Math.round(f * d * 360) + ' degrees of a ' + (1000 / f).toFixed(0) + ' ms wave';
+    var W = 680, rows = [['Outside sound', '#BA7517', function (t) { return Math.sin(t); }], ['Anti-noise', '#534AB7', function (t) { return -g * Math.sin(t - 2 * Math.PI * f * d); }], ['What you hear', '#1D9E75', function (t) { return Math.sin(t) - g * Math.sin(t - 2 * Math.PI * f * d); }]];
+    var out = '';
+    rows.forEach(function (r, k) {
+      var cy = 40 + k * 82, p = '';
+      for (var i = 0; i <= 240; i++) { var t = i / 240 * 4 * Math.PI; p += (i ? 'L' : 'M') + (120 + i * 2.25).toFixed(1) + ' ' + (cy - 26 * r[2](t)).toFixed(1); }
+      out += '<line x1="120" x2="660" y1="' + cy + '" y2="' + cy + '" stroke="var(--border)" stroke-width="0.5"/><text x="0" y="' + (cy + 4) + '" font-size="13" fill="var(--text-secondary)">' + r[0] + '</text><path d="' + p + '" fill="none" stroke="' + r[1] + '" stroke-width="' + (k === 2 ? 3 : 2) + '"/>';
+    });
+    $('waves').innerHTML = out;
+  }
+  function showStage() {
+    for (var i = 0; i < 4; i++) $('d' + i).className = 'nc-dot' + (i < stage ? ' done' : i === stage ? ' now' : '');
+    $('task').textContent = stage < 4 ? tasks[stage] : 'Done. This is why noise cancelling flattens engine hum but lets voices through: the same delay is a bigger slice of a short wave.';
+    $('check').disabled = stage >= 4;
+  }
+  function setF(v) { f = v; $('f100').setAttribute('aria-pressed', v === 100); $('f1000').setAttribute('aria-pressed', v === 1000); draw(); $('fb').textContent = ''; }
+  $('f100').addEventListener('click', function () { setF(100); });
+  $('f1000').addEventListener('click', function () { setF(1000); });
+  ['vol', 'dly'].forEach(function (id) { $(id).addEventListener('input', function () { draw(); $('fb').textContent = ''; }); });
+  $('check').addEventListener('click', function () {
+    var g = +$('vol').value, d = +$('dly').value, L = leftover(), ok = false, msg = '';
+    if (stage === 0) { ok = g === 100 && d === 0; msg = ok ? 'Correct: a perfect mirror image cancels to 0%.' : 'Not yet: 100% volume and 0 ms delay.'; }
+    if (stage === 1) { ok = f === 1000 && Math.abs(d - 0.5) < 0.01; msg = ok ? 'Right, it hurts: half a wave late, the peaks line up and you hear ' + Math.round(L * 100) + '%.' : 'Pick the 1,000 Hz voice and a 0.5 ms delay.'; }
+    if (stage === 2) { ok = f === 100 && g === 100 && L < 0.3 && d >= 0.4 - 1e-9; msg = ok ? 'Correct: 0.4 ms is about 14 degrees of a 10 ms wave, so ' + Math.round(L * 100) + '% gets through.' : (f !== 100 || g !== 100 ? 'Use the 100 Hz hum at 100% volume.' : (L >= 0.3 ? 'Over 30%: shorten the delay.' : 'Under 30%, but can you go longer?')); }
+    if (stage === 3) { ok = f === 1000; msg = ok ? 'Right: the same 0.4 ms is 144 degrees of a 1 ms wave, so it gets louder.' : 'Switch to the 1,000 Hz voice.'; }
+    $('fb').textContent = (ok ? 'Challenge ' + (stage + 1) + ' done. ' : '') + msg; $('fb').style.color = ok ? 'var(--text-success)' : 'var(--text-danger)';
+    if (ok) { stage++; showStage(); }
+  });
+  draw(); showStage();
+  window.ncDemo = function (steps) { steps.forEach(function (s) { setF(s[0]); $('vol').value = s[1]; $('dly').value = s[2]; draw(); $('check').click(); }); };
+})();
+</script>
+</div>
+<p class="after-line">Notice: the same delay that barely matters for a slow hum flips a fast voice wave almost upside down.</p>
+</div>
+<script>if (location.hash === '#demo') ncDemo([[100, 100, 0], [1000, 100, 0.5], [100, 100, 0.4]]);</script>
+</body></html>

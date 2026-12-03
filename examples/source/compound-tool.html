@@ -1,0 +1,96 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Compound interest: interactive tool</title>
+<link rel="stylesheet" href="host.css">
+<script>window.sendPrompt = function (t) { var b = document.createElement('div'); b.className = 'user-bubble'; b.textContent = t; document.querySelector('.page').appendChild(b); };</script>
+</head><body><div class="page">
+<p class="claude-line">Drag the sliders and watch the two lines pull apart. Work through the four challenges in order.</p>
+<div class="widget">
+<style>
+.ci-row { display: flex; align-items: center; gap: 12px; margin: 0 0 10px; }
+.ci-row label { font-size: 14px; color: var(--text-secondary); width: 118px; }
+.ci-row input { flex: 1; }
+.ci-row output { font-size: 14px; font-weight: 500; min-width: 64px; text-align: right; }
+.ci-metric { background: var(--bg-neutral); border-radius: var(--radius); padding: 10px 14px; }
+.ci-metric span { display: block; font-size: 13px; color: var(--text-secondary); }
+.ci-metric b { font-size: 22px; font-weight: 500; }
+.ci-dot { width: 26px; height: 26px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 13px; border: 0.5px solid var(--border-strong); color: var(--text-secondary); }
+.ci-dot.done { background: var(--bg-success); color: var(--text-success); border-color: var(--border-success); }
+.ci-dot.now { background: var(--bg-accent); color: var(--text-accent); border-color: var(--border-accent); }
+</style>
+<h2 class="sr-only">Interactive tool comparing simple and compound interest on a deposit over time, with four guided challenges.</h2>
+<div style="display: flex; align-items: center; gap: 8px; margin: 0 0 12px;">
+  <span style="font-size: 13px; color: var(--text-secondary); margin-right: 4px;">Challenge</span>
+  <span class="ci-dot" id="d0">1</span><span class="ci-dot" id="d1">2</span><span class="ci-dot" id="d2">3</span><span class="ci-dot" id="d3">4</span>
+</div>
+<div style="border: 0.5px solid var(--border); border-radius: 12px; padding: 12px 14px; margin: 0 0 16px; background: var(--surface-2);">
+  <p id="task" style="margin: 0 0 10px; font-size: 15px;"></p>
+  <div style="display: flex; gap: 10px; align-items: center;">
+    <button id="check" type="button">Check</button>
+    <span id="fb" style="font-size: 14px;"></span>
+  </div>
+</div>
+<div class="ci-row"><label for="dep">Deposit</label><input id="dep" type="range" min="100" max="10000" step="100" value="1000"><output id="depo"></output></div>
+<div class="ci-row"><label for="rate">Yearly rate</label><input id="rate" type="range" min="0" max="12" step="0.5" value="5"><output id="rateo"></output></div>
+<div class="ci-row"><label for="yrs">Years</label><input id="yrs" type="range" min="1" max="40" step="1" value="10"><output id="yrso"></output></div>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 14px 0 12px;">
+  <div class="ci-metric"><span>Simple interest</span><b id="simple"></b></div>
+  <div class="ci-metric"><span>Compound interest</span><b id="comp" style="color: var(--text-success);"></b></div>
+  <div class="ci-metric"><span>Interest on interest</span><b id="gap"></b></div>
+</div>
+<p id="math" style="font-family: var(--font-mono); font-size: 13px; color: var(--text-secondary); margin: 0 0 8px;"></p>
+<svg id="chart" viewBox="0 0 680 230" width="680" height="230" role="img" aria-label="Balance over time"></svg>
+<div style="display: flex; gap: 18px; font-size: 13px; color: var(--text-secondary);">
+  <span><span style="display: inline-block; width: 18px; border-top: 2px dashed #888780; vertical-align: middle; margin-right: 6px;"></span>Simple: interest on the deposit only</span>
+  <span><span style="display: inline-block; width: 18px; border-top: 3px solid #1D9E75; vertical-align: middle; margin-right: 6px;"></span>Compound: interest on the growing balance</span>
+</div>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var money = function (v) { return '$' + Math.round(v).toLocaleString('en-US'); };
+  var stage = 0;
+  var tasks = [
+    'Set years to 1. How do the two totals compare after a single year?',
+    'Double your deposit in 12 years or less, using compound interest.',
+    'Rule of 72 says 72 / 6 = 12 years to double at 6%. Set the rate to 6%, then find the first year the compound total passes 2x the deposit.',
+    'Make the interest-on-interest bigger than the deposit itself.'
+  ];
+  function vals() { var P = +$('dep').value, r = +$('rate').value / 100, n = +$('yrs').value; return { P: P, r: r, n: n, s: P * (1 + r * n), c: P * Math.pow(1 + r, n) }; }
+  function draw() {
+    var v = vals();
+    $('depo').textContent = money(v.P); $('rateo').textContent = (+$('rate').value).toFixed(1) + '%'; $('yrso').textContent = v.n + (v.n === 1 ? ' year' : ' years');
+    $('simple').textContent = money(v.s); $('comp').textContent = money(v.c); $('gap').textContent = money(v.c - v.s);
+    $('math').textContent = money(v.P) + ' x (1 + ' + v.r.toFixed(3) + ')^' + v.n + ' = ' + money(v.c);
+    var W = 680, H = 230, L = 56, B = 26, T = 10, raw = Math.max(v.c, 2 * v.P) / 4, mag = Math.pow(10, Math.floor(Math.log10(raw))), step = [1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10].map(function (k) { return k * mag; }).filter(function (k) { return k >= raw; })[0], maxY = step * 4;
+    var x = function (i) { return L + (W - L - 10) * i / v.n; }, y = function (m) { return H - B - (H - B - T) * m / maxY; };
+    var s = '', c = '', g = '';
+    for (var k = 0; k <= 4; k++) { var m = maxY * k / 4; g += '<line x1="' + L + '" x2="' + (W - 10) + '" y1="' + y(m) + '" y2="' + y(m) + '" stroke="var(--border)" stroke-width="0.5"/><text x="' + (L - 8) + '" y="' + (y(m) + 4) + '" text-anchor="end" font-size="11" fill="var(--text-secondary)">' + money(m) + '</text>'; }
+    for (var i = 0; i <= v.n; i++) { s += (i ? 'L' : 'M') + x(i) + ' ' + y(v.P * (1 + v.r * i)); c += (i ? 'L' : 'M') + x(i) + ' ' + y(v.P * Math.pow(1 + v.r, i)); }
+    g += '<line x1="' + L + '" x2="' + (W - 10) + '" y1="' + y(2 * v.P) + '" y2="' + y(2 * v.P) + '" stroke="#BA7517" stroke-width="1" stroke-dasharray="3 4"/><text x="' + (W - 12) + '" y="' + (y(2 * v.P) - 6) + '" text-anchor="end" font-size="11" fill="#854F0B">2x deposit</text>';
+    g += '<text x="' + L + '" y="' + (H - 6) + '" font-size="11" fill="var(--text-secondary)">year 0</text><text x="' + (W - 10) + '" y="' + (H - 6) + '" text-anchor="end" font-size="11" fill="var(--text-secondary)">year ' + v.n + '</text>';
+    $('chart').innerHTML = g + '<path d="' + s + '" fill="none" stroke="#888780" stroke-width="2" stroke-dasharray="6 5"/><path d="' + c + '" fill="none" stroke="#1D9E75" stroke-width="3"/>';
+  }
+  function showStage() {
+    for (var i = 0; i < 4; i++) $('d' + i).className = 'ci-dot' + (i < stage ? ' done' : i === stage ? ' now' : '');
+    $('task').textContent = stage < 4 ? tasks[stage] : 'All four done. Notice that time and rate both act on the exponent, so the gap grows faster every year.';
+    $('check').disabled = stage >= 4;
+  }
+  function feedback(ok, msg) { $('fb').textContent = msg; $('fb').style.color = ok ? 'var(--text-success)' : 'var(--text-danger)'; }
+  $('check').addEventListener('click', function () {
+    var v = vals(), ok = false, msg = '';
+    if (stage === 0) { ok = v.n === 1; msg = ok ? 'Correct: identical after 1 year. Interest on interest needs time.' : 'Not yet: move years all the way down to 1.'; }
+    if (stage === 1) { ok = v.c >= 2 * v.P && v.n <= 12; msg = ok ? 'Correct: ' + money(v.c) + ' in ' + v.n + ' years.' : (v.n > 12 ? 'Too slow: keep years at 12 or less.' : 'Not doubled yet: raise the rate or the years.'); }
+    if (stage === 2) { ok = +$('rate').value === 6 && v.n === 12; msg = ok ? 'Correct: 1.06^12 = 2.01, right where the rule of 72 predicted.' : (+$('rate').value !== 6 ? 'Set the rate to exactly 6% first.' : (v.c >= 2 * v.P ? 'It has doubled, but is this the first year? Try one year less.' : 'Not doubled yet: add a year.')); }
+    if (stage === 3) { ok = v.c - v.s > v.P; msg = ok ? 'Correct: the bonus from compounding now beats the deposit.' : 'Not yet: which slider sits in the exponent?'; }
+    feedback(ok, (ok ? 'Challenge ' + (stage + 1) + ' done. ' : '') + msg);
+    if (ok) { stage++; showStage(); }
+  });
+  ['dep', 'rate', 'yrs'].forEach(function (id) { $(id).addEventListener('input', function () { draw(); $('fb').textContent = ''; }); });
+  draw(); showStage();
+  window.ciDemo = function (steps) { steps.forEach(function (st) { $('dep').value = st[0]; $('rate').value = st[1]; $('yrs').value = st[2]; draw(); $('check').click(); }); };
+})();
+</script>
+</div>
+<p class="after-line">Notice: the rate and the years both sit in the exponent, so the green line bends upward while the gray one stays straight.</p>
+</div>
+<script>if (location.hash === '#demo') ciDemo([[1000, 5, 1], [1000, 6, 12], [1000, 6, 12]]);</script>
+</body></html>
