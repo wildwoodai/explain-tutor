@@ -97,7 +97,7 @@ Start with `/explain-tutor` and a topic, or ask Claude to "teach me X properly".
 
 The tutoring half of this skill (the 0 to 5 progress levels, one question at a time, the strict rules for earning a level, surprise review questions, the final test, and the `show progress`, `harder`/`easier`, `just tell me`, `save state` and `resume from:` commands) comes from **Jane Street's [`socratic-tutor`](https://github.com/janestreet/agent_skills/tree/master/socratic-tutor) skill** in [janestreet/agent_skills](https://github.com/janestreet/agent_skills), released under the MIT License. Thank you to Jane Street for publishing it.
 
-Explain Tutor adds the explanation that comes first, the background refresher, the ten graded multiple-choice questions and their answer sheet, the hands-on interactive tool, the visual progress chart in place of a text one, and the `skip quiz`, `skip mcq`, `more mcq`, `new tool`, `skip foundations` and `re-explain` commands. Jane Street's copyright notice is kept in [LICENSE](LICENSE).
+Explain Tutor adds the explanation that comes first, the background refresher, the ten graded multiple-choice questions and their answer sheet, the hands-on interactive tool, the visual progress chart in place of a text one, and the `skip quiz`, `skip mcq`, `more mcq`, `new tool`, `skip foundations` and `re-explain` commands. Jane Street's copyright and license notice is kept in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 ## License
 
