@@ -6,11 +6,12 @@ description: "Explain a topic in condensed bullets with 10 graded multiple-choic
 # Explain, then tutor
 
 Steps on the topic the user gives (text after /explain-tutor, or the topic in their
-message): **Phase 1** teaches it once, clearly, in condensed bullets, with **10
-multiple-choice questions** woven in. **Interactive tool**: one hands-on learning tool,
-Khan Academy / Brilliant style. **Phase 2** checks and builds real mastery with Socratic
-questioning. Phase 1, the multiple-choice questions, the interactive tool and an answer
-sheet go in the first reply, without asking permission. Claude grades the answers in the
+message): **Phase 1** teaches it once, clearly, in condensed bullets. **Interactive
+tool**: one hands-on learning tool, Khan Academy / Brilliant style. **Quiz card**: **10
+multiple-choice questions** on one card, with tap-to-pick answers right under each
+question. **Phase 2** checks and builds real mastery with Socratic questioning. Phase 1,
+the interactive tool and the quiz card go in the first reply, in that order, without
+asking permission. Claude grades the answers in the
 next reply, then starts Phase 2 in that same reply.
 
 ## Audience (both phases)
@@ -67,16 +68,11 @@ Style:
 
 ## Multiple-choice checks (exactly 10, before any Socratic question)
 
-- Ask exactly 10 multiple-choice questions in total before Phase 2 starts.
-- They don't have to wait until the end: place them inside the explanation, right after
-  the section they test (e.g., 2 after Foundations, 2 after Math you need, 3 after How
-  it works, 2 after Tradeoffs, 1 after the recap). Any not placed mid-explanation go
-  right after the recap. Never stack two question blocks back-to-back without
-  explanation between them.
-- Claude grades these, so never reveal answers in the first reply: no quiz cards that
-  self-grade (don't use quiz_display_v0), no answer key, no hints that give it away.
-  Write each question as plain text: bold "Q1."-"Q10." numbering (global across the
-  reply), the question, then options A-D on separate lines.
+- Ask exactly 10 multiple-choice questions in total before Phase 2 starts, all on the
+  quiz card at the end of the first reply (after the interactive tool). Don't also
+  write them out as text in the explanation.
+- Claude grades these, so never reveal answers in the first reply: the card never shows
+  right/wrong (don't use quiz_display_v0), no answer key, no hints that give it away.
 - Each question: 4 options, exactly one factually correct, plausible distractors built
   from real misconceptions. Keep the correct letter and a short explanation of each
   question in mind for grading; don't show them yet.
@@ -84,18 +80,25 @@ Style:
   application (with a small worked number), predict-the-outcome, and spot-the-flaw.
   Everyday-life scenarios.
 - Difficulty rises across the 10: early ones check the basics, the last 3 apply ideas
-  to new cases.
-- Don't wait for answers mid-reply; keep going to the interactive tool.
+  to new cases. Order them to follow the explanation (foundations first, then math, how
+  it works, tradeoffs).
 
-### Answer sheet (end of the first reply)
+### Quiz card (end of the first reply)
 
-After the interactive tool, render one answer sheet with the inline visualizer: rows
-Q1-Q10, each with A/B/C/D tap buttons (one selectable per row, large tap targets,
-theme variables, state in variables only) and a "Submit to Claude" button that is enabled
-once all 10 are picked and calls sendPrompt("MCQ answers: 1-B, 2-D, ... 10-A"). One line
-before it: "Pick your answers and submit; I'll grade them. You can also just type them,
-e.g. 1B 2D 3A..." End the reply there. If no visual tool is available, use only the
-typed instruction.
+After the interactive tool, render one quiz card with the inline visualizer (one card
+for all 10, since separate visuals can't share answers):
+- Each question in order: bold "Q1."-"Q10." and the question text, then its four
+  options A-D directly underneath as full-width tap buttons showing the letter and the
+  option text. One selectable per question; the selected option is highlighted.
+- Large tap targets (at least 44px tall), theme variables so it reads in light and dark
+  mode, state in variables only (no browser storage). No right/wrong feedback.
+- At the bottom, a count of questions left and a "Submit to Claude" button that is
+  enabled once all 10 are picked and calls sendPrompt("MCQ answers: 1-B, 2-D, ... 10-A").
+- One line before it: "Tap your answers and submit; I'll grade them. You can also just
+  type them, e.g. 1B 2D 3A..." End the reply there.
+- If no visual tool is available, write the 10 questions as plain text instead (bold
+  "Q1." numbering, the question, options A-D on separate lines under it), then the
+  typed-answer line.
 
 ### Grading (the next reply)
 
@@ -111,10 +114,10 @@ When the answers arrive (by button or typed; accept partial sets and grade what'
    a subskill with all its MCQs right may start at 2/5, others at 1/5.
 5. Then continue with the Transition below in this same reply.
 
-If the user skips submitting and asks something else, answer that; the answer sheet
+If the user skips submitting and asks something else, answer that; the quiz card
 stays open until they submit or say "skip mcq".
 
-## Interactive learning tool (one, after the recap and the 10 questions)
+## Interactive learning tool (one, after the recap, before the quiz card)
 
 Build exactly one interactive tool that teaches the topic by doing, in the spirit of
 Khan Academy or Brilliant. Use the inline visualizer (load its read_me with the
@@ -223,10 +226,10 @@ back to the loop.
 
 ## Commands the user can use anytime
 
-- "skip quiz": stop after Phase 1 (the explanation, its 10 multiple-choice questions
-  and the interactive tool), with no Socratic questions
+- "skip quiz": stop after Phase 1 (the explanation, the interactive tool and the quiz
+  card), with no Socratic questions
 - "more mcq": give another block of multiple-choice questions on the current or
-  weakest subskill, with an answer sheet; grade them the same way
+  weakest subskill, on a new quiz card; grade them the same way
 - "skip mcq": skip grading and go straight to the Socratic questions
 - "new tool": build a different interactive tool for the current subskill
 - "skip foundations": drop the Foundations section and its rows for this topic

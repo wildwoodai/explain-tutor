@@ -11,7 +11,6 @@
 - **Why it matters:** two people each save $1,000. One account pays 5% on the original $1,000 only; the other pays 5% on whatever is in the account. After 30 years the first has $2,500 and the second $4,322.
 - **How it works:** balance = deposit × (1 + rate)^years, worked through year by year, then the "rule of 72" shortcut: 72 ÷ rate = years to double.
 - **The catches:** fees and inflation compound too; a 1% yearly fee on a 6% return costs about a quarter of the final balance over 30 years.
-- **Ten multiple-choice questions** spread through the explanation, from "Which account earns interest on its interest?" to "Your loan's rate doubles from 4% to 8%. Roughly how much sooner does the balance double if you pay nothing?"
 
 ## The hands-on tool
 
@@ -24,11 +23,11 @@ Three sliders (deposit, yearly rate, years), three running totals, the formula w
 
 ![Compound interest interactive tool after passing challenge 3](interactive-tool.png)
 
-## The answer sheet
+## The quiz card
 
-All ten answered and sent. Claude's next message starts with a score such as "7/10", explains each miss, and uses the misses to decide where tutoring begins.
+The reply ends with one card holding all ten questions, from "Which account earns interest on its interest?" to "A $1,000 credit card balance charges 24% a year and you pay nothing. About how long until you owe $2,000?" Each question's choices sit right under it as buttons; this shows the top of the card with three answered. When all ten are answered, Submit sends them in one message. Claude's next message starts with a score such as "7/10", explains each miss, and uses the misses to decide where tutoring begins.
 
-![Answer sheet with all ten answers sent to Claude](answer-sheet.png)
+![Quiz card showing questions 1 to 3 with tappable answers underneath](quiz-card.png)
 
 ## Tutoring and the progress chart
 

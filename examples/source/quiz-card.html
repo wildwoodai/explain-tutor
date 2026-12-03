@@ -1,0 +1,75 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Quiz card</title>
+<link rel="stylesheet" href="host.css">
+<script>window.sendPrompt = function (t) { var b = document.createElement('div'); b.className = 'user-bubble'; b.textContent = t; document.querySelector('.page').appendChild(b); };</script>
+</head><body><div class="page">
+<p class="claude-line">Tap your answers and submit; I'll grade them. You can also just type them, e.g. 1B 2D 3A...</p>
+<div class="widget">
+<style>
+.qc-q { margin: 0 0 20px; }
+.qc-text { font-size: 15px; margin: 0 0 8px; }
+.qc-text b { font-weight: 500; margin-right: 4px; }
+.qc-opt { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 44px; margin: 0 0 6px; padding: 8px 12px; text-align: left; font-size: 14px; background: var(--surface-2); }
+.qc-opt .qc-l { width: 26px; height: 26px; flex: none; border-radius: 50%; border: 0.5px solid var(--border-strong); display: inline-flex; align-items: center; justify-content: center; font-size: 13px; color: var(--text-secondary); }
+.qc-opt[aria-pressed="true"] { background: var(--bg-accent); color: var(--text-accent); border-color: var(--border-accent); }
+.qc-opt[aria-pressed="true"] .qc-l { background: var(--border-accent); border-color: var(--border-accent); color: #fff; }
+</style>
+<h2 class="sr-only">Quiz card with ten multiple-choice questions; tap one answer under each question, then submit them to Claude for grading.</h2>
+<div id="qs"></div>
+<div style="display: flex; align-items: center; gap: 12px; margin: 4px 0 0;">
+  <button id="submit" type="button">Submit to Claude &#8599;</button>
+  <span id="left" style="font-size: 13px; color: var(--text-secondary);"></span>
+</div>
+<script>
+(function () {
+  var sets = {
+    compound: [
+      ['Which account earns interest on its interest?', ['A simple interest account', 'A compound interest account', 'Both, equally', 'Neither; interest is only ever paid on the deposit']],
+      ['What is 5% of $1,000?', ['$5', '$105', '$50', '$500']],
+      ['What does 1.05³ mean?', ['1.05 × 1.05 × 1.05', '1.05 × 3', '1.05 + 1.05 + 1.05', '3 × 3 × 1.05']],
+      ['You put $1,000 at 5% into a simple account and a compound account. After 1 year:', ['The compound account is $50 ahead', 'The simple account is ahead', 'The compound account has $1,100', 'Both have $1,050']],
+      ['$1,000 at 10% a year, compounded, for 2 years becomes:', ['$1,200', '$1,020', '$1,210', '$1,100']],
+      ['By the rule of 72, how long does money take to double at 9% a year?', ['8 years', '9 years', '6 years', '72 years']],
+      ['A friend says starting to save 10 years later is fine if they save the same yearly amount. The flaw?', ['Nothing; the total comes out the same', 'Interest rates always fall over time', 'Compound interest only starts after 10 years', 'They lose the last, biggest years of growth']],
+      ['A fund returns 6% a year but charges a 1% yearly fee. Over 30 years the fee:', ['Turns it into roughly a 5% fund, and that gap compounds too', 'Costs exactly 1% of the final balance', 'Only matters in the first year', 'Is cancelled out by compounding']],
+      ['A $1,000 credit card balance charges 24% a year and you pay nothing. About how long until you owe $2,000?', ['24 years', '2 years', '6 years', '3 years']],
+      ['Your savings earn 3% and prices rise 3% a year. After 20 years your money buys:', ['Much more', 'About the same', 'Much less', 'Exactly twice as much']]
+    ],
+    noise: [
+      ['Compared with the outside sound, the anti-noise wave is:', ['The same wave, louder', 'A higher-pitched wave', 'The same wave, upside down', 'Silence']],
+      ['A 100 Hz hum goes up and down how many times a second?', ['100', '10', '1', '1,000']],
+      ['How long does one wave of a 100 Hz hum last?', ['1 millisecond', '100 milliseconds', '1 second', '10 milliseconds']],
+      ['A peak meets a dip of the same size. What do you hear?', ['Twice the sound', 'Near silence', 'The same sound, higher pitched', 'An echo']],
+      ['What is the outside microphone on noise-cancelling headphones for?', ['Hearing the outside sound so the chip can make the copy', 'Phone calls only', 'Checking the battery', 'Measuring how loud your music is']],
+      ['If the anti-noise arrives half a wave late:', ['It still cancels perfectly', 'The sound gets quieter, but only a little', 'The peaks line up and the sound gets louder', 'The pitch changes']],
+      ['A 1,000 Hz voice wave lasts 1 ms. A 0.5 ms delay is what part of that wave?', ['A twentieth', 'Half', 'A tenth', 'Two whole waves']],
+      ['Why do the headphones silence a plane engine better than people talking?', ['Engines are quieter than voices', 'The headphones only work above 1,000 Hz', 'The same small delay is a tiny slice of a long, steady wave', 'Voices travel faster than engine noise']],
+      ['In your kitchen, a fridge hums and a dog barks. Which do the headphones remove better?', ['The bark, because it is louder', 'Both equally', 'Neither', 'The fridge hum, because it is low and steady']],
+      ['With noise cancelling switched off, the headphones still cut some high sounds because:', ['The ear cushions physically block short waves', 'The chip keeps running in the background', 'Bluetooth filters them out', 'The battery is still charged']]
+    ]
+  };
+  var opts = {}; location.hash.slice(1).split('&').forEach(function (kv) { var p = kv.split('='); opts[p[0]] = p[1] === undefined ? true : p[1]; });
+  var data = sets[opts.compound ? 'compound' : 'noise'], picks = {}, box = document.getElementById('qs');
+  data.forEach(function (q, i) {
+    var d = document.createElement('div'); d.className = 'qc-q'; d.id = 'q' + (i + 1);
+    d.innerHTML = '<p class="qc-text"><b>Q' + (i + 1) + '.</b>' + q[0] + '</p>' + q[1].map(function (o, j) { var l = 'ABCD'[j]; return '<button type="button" class="qc-opt" data-q="' + (i + 1) + '" data-l="' + l + '" aria-pressed="false"><span class="qc-l">' + l + '</span><span>' + o + '</span></button>'; }).join('');
+    box.appendChild(d);
+  });
+  function update() { var n = Object.keys(picks).length; document.getElementById('submit').disabled = n < 10; document.getElementById('left').textContent = n < 10 ? (10 - n) + ' left to answer' : 'All 10 answered'; }
+  box.addEventListener('click', function (e) {
+    var b = e.target.closest('.qc-opt'); if (!b) return;
+    picks[b.dataset.q] = b.dataset.l;
+    box.querySelectorAll('[data-q="' + b.dataset.q + '"]').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+    update();
+  });
+  document.getElementById('submit').addEventListener('click', function () { var s = []; for (var q = 1; q <= 10; q++) s.push(q + '-' + picks[q]); sendPrompt('MCQ answers: ' + s.join(', ')); });
+  update();
+  if (opts.picks) opts.picks.split('').forEach(function (l, i) { if (l !== '.') box.querySelector('[data-q="' + (i + 1) + '"][data-l="' + l + '"]').click(); });
+  if (opts.from) for (var k = 1; k < +opts.from; k++) document.getElementById('q' + k).style.display = 'none';
+  if (opts.from) document.querySelector('.claude-line').style.display = 'none';
+  if (opts.submit) document.getElementById('submit').click();
+})();
+</script>
+</div>
+</div>
+</body></html>

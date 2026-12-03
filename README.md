@@ -17,11 +17,11 @@ and Claude takes it from there.
 **1. A clear explanation, written for a smart non-expert.**
 You get short bullet points, not walls of text. It starts with the two-line version, quickly refreshes the background you need (percentages, say, before interest rates), explains why the thing exists using an everyday example, walks through how it works, and ends with the catches. Any math is explained with a small worked example before it's used, and jargon is defined the first time it appears.
 
-**2. Ten multiple-choice questions, placed along the way.**
-A couple come after each part of the explanation, so you check yourself while it's fresh. They start easy and end with new situations you haven't seen yet. Claude doesn't show the answers. You tap your choices on an answer sheet and send them, and Claude grades them in its next message, explaining each miss and the misunderstanding behind it.
-
-**3. A hands-on tool, in the style of Khan Academy or Brilliant.**
+**2. A hands-on tool, in the style of Khan Academy or Brilliant.**
 Claude builds one small interactive tool for the topic: sliders, buttons and a live chart, with three to five short challenges ("double your money in 12 years or less"). It tells you right away whether you got it and nudges you if you didn't.
+
+**3. Ten multiple-choice questions on one quiz card.**
+At the end, one card lists all ten questions with the answer choices as buttons right under each one. They follow the order of the explanation, start easy, and end with new situations you haven't seen yet. Tap your picks and press Submit. Claude doesn't show the answers on the card; it grades them in its next message, explaining each miss and the misunderstanding behind it.
 
 **4. One-on-one tutoring, one question at a time.**
 After grading, Claude switches to coaching. It asks one question, waits, and builds on your answer. When you're wrong it doesn't hand you the answer; it asks a smaller question that shows you where your reasoning slipped. When you're right it sometimes pushes back to see whether you can defend it. A progress chart tracks each part of the topic on a 0 to 5 scale, and you only move up a level by answering correctly more than once, including at least once without a hint. It finishes with a final mixed test once every part is at the target level.
@@ -40,9 +40,9 @@ The hands-on tool. Drag the deposit, rate and years sliders and watch "interest 
 
 ![Compound interest interactive tool with sliders, three running totals, a growth chart and a passed challenge](examples/compound-interest/interactive-tool.png)
 
-The answer sheet. Tap one letter per question, then send them all to Claude in one go.
+The quiz card, top. Each question has its choices right underneath; tap one per question.
 
-![Answer sheet with ten questions answered and the answers sent to Claude](examples/compound-interest/answer-sheet.png)
+![Quiz card showing questions 1 to 3, each with four tappable answers underneath and one picked](examples/compound-interest/quiz-card.png)
 
 The progress chart during tutoring. Each row is one part of the topic. The bars fill as you earn levels, the black tick marks the target, and the highlighted row is what Claude is working on next.
 
@@ -56,13 +56,13 @@ The hands-on tool. The headphones play an upside-down copy of outside sound so t
 
 ![Noise cancelling interactive tool with three waves: outside sound, anti-noise, and what you hear](examples/noise-cancelling/interactive-tool.png)
 
-The answer sheet part-way through. The send button stays off until all ten questions have an answer.
+The quiz card, bottom. Once all ten have an answer, Submit sends them to Claude in one message for grading.
 
-![Answer sheet with seven of ten questions answered and the send button waiting](examples/noise-cancelling/answer-sheet.png)
+![End of the quiz card with questions 8 to 10 answered and the answers sent to Claude](examples/noise-cancelling/quiz-card.png)
 
 ## Install
 
-**Claude app or claude.ai.** Download `explain-tutor.zip` from the [latest release](https://github.com/wildwoodai/explain-tutor/releases/latest). In Claude, open Settings, find Skills, and upload the zip. The answer sheet, hands-on tool and progress chart appear wherever Claude can show interactive visuals in the chat.
+**Claude app or claude.ai.** Download `explain-tutor.zip` from the [latest release](https://github.com/wildwoodai/explain-tutor/releases/latest). In Claude, open Settings, find Skills, and upload the zip. The hands-on tool, quiz card and progress chart appear wherever Claude can show interactive visuals in the chat.
 
 **Claude Code.** Add this repo as a plugin marketplace and install the plugin:
 
@@ -73,7 +73,7 @@ The answer sheet part-way through. The send button stays off until all ten quest
 
 Or copy the `skills/explain-tutor` folder into `~/.claude/skills/`.
 
-Where Claude can't show interactive visuals (Claude Code in a terminal, for example), the skill still works: you type your quiz answers instead of tapping them, the hands-on tool is skipped, and progress is shown as a plain list.
+Where Claude can't show interactive visuals (Claude Code in a terminal, for example), the skill still works: the quiz questions are written out and you type your answers, the hands-on tool is skipped, and progress is shown as a plain list.
 
 ## Using it
 
@@ -97,7 +97,7 @@ Start with `/explain-tutor` and a topic, or ask Claude to "teach me X properly".
 
 The tutoring half of this skill (the 0 to 5 progress levels, one question at a time, the strict rules for earning a level, surprise review questions, the final test, and the `show progress`, `harder`/`easier`, `just tell me`, `save state` and `resume from:` commands) comes from **Jane Street's [`socratic-tutor`](https://github.com/janestreet/agent_skills/tree/master/socratic-tutor) skill** in [janestreet/agent_skills](https://github.com/janestreet/agent_skills), released under the MIT License. Thank you to Jane Street for publishing it.
 
-Explain Tutor adds the explanation that comes first, the background refresher, the ten graded multiple-choice questions and their answer sheet, the hands-on interactive tool, the visual progress chart in place of a text one, and the `skip quiz`, `skip mcq`, `more mcq`, `new tool`, `skip foundations` and `re-explain` commands. Jane Street's copyright and license notice is kept in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+Explain Tutor adds the explanation that comes first, the background refresher, the ten graded multiple-choice questions on a tappable quiz card, the hands-on interactive tool, the visual progress chart in place of a text one, and the `skip quiz`, `skip mcq`, `more mcq`, `new tool`, `skip foundations` and `re-explain` commands. Jane Street's copyright and license notice is kept in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 ## License
 
