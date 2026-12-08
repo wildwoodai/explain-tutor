@@ -4,10 +4,10 @@
 /explain-tutor how compound interest works
 ```
 
-## What Claude's first reply covers
+## What the explanation covers
 
-- **The short version:** a savings account pays interest on your interest, so the balance grows faster every year; a loan does the same thing against you.
-- **Background refresher:** percentages (5% of $1,000 is $50) and exponents (1.05 × 1.05 × 1.05 is written 1.05³ and equals about 1.158).
+- **The big picture:** a savings account pays interest on your interest, so the balance grows faster every year; a loan does the same thing against you.
+- **Refresher ladder:** percentages (5% of $1,000 is $50) and exponents (1.05 × 1.05 × 1.05 is written 1.05³ and equals about 1.158).
 - **Why it matters:** two people each save $1,000. One account pays 5% on the original $1,000 only; the other pays 5% on whatever is in the account. After 30 years the first has $2,500 and the second $4,322.
 - **How it works:** balance = deposit × (1 + rate)^years, worked through year by year, then the "rule of 72" shortcut: 72 ÷ rate = years to double.
 - **The catches:** fees and inflation compound too; a 1% yearly fee on a 6% return costs about a quarter of the final balance over 30 years.
@@ -23,11 +23,9 @@ Three sliders (deposit, yearly rate, years), three running totals, the formula w
 
 ![Compound interest interactive tool after passing challenge 3](interactive-tool.png)
 
-## The quiz card
+## The practice questions
 
-The reply ends with one card holding all ten questions, from "Which account earns interest on its interest?" to "A $1,000 credit card balance charges 24% a year and you pay nothing. About how long until you owe $2,000?" Each question's choices sit right under it as buttons; this shows the top of the card with three answered. When all ten are answered, Submit sends them in one message. Claude's next message starts with a score such as "7/10", explains each miss, and uses the misses to decide where tutoring begins.
-
-![Quiz card showing questions 1 to 3 with tappable answers underneath](quiz-card.png)
+Ten short-answer questions sit between the sections of the explanation, from "What is 5% of $1,000?" to "A $1,000 credit card balance charges 24% a year and you pay nothing. Using the rule of 72, about how many years until you owe $2,000?" (72 ÷ 24 = 3). Each has a "Show answer" button that reveals the answer and the steps to reach it. Nothing is graded.
 
 ## Tutoring and the progress chart
 
